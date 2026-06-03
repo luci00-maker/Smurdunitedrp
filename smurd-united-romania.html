@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMURD | United Romania RP</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oxanium:wght@300;400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════
+   ROOT VARIABLES
+════════════════════════════════ */
+:root{
+  --r:#dc2626;--rd:rgba(220,38,38,0.18);--rg:rgba(220,38,38,0.4);
+  --bg:#050506;--p1:#0c0c0e;--p2:#111115;--p3:#16161b;
+  --bd:rgba(220,38,38,0.22);--bds:rgba(255,255,255,0.06);
+  --g:#9ca3af;--w:#f1f1f1;
+  --green:#22c55e;--yellow:#f59e0b;--blue:#3b82f6;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Oxanium',sans-serif;background:var(--bg);color:var(--w);overflow-x:hidden;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.05) 3px,rgba(0,0,0,0.05) 4px);pointer-events:none;z-index:9997;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:#080808;}::-webkit-scrollbar-thumb{background:var(--r);border-radius:2px;}
+
+/* ════════════════════════════════
+   UTILS
+════════════════════════════════ */
+.hidden{display:none!important;}
+.page{display:none;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:none;}}
+@keyframes beat{0%,100%{transform:scale(1);}50%{transform:scale(1.55);}}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+@keyframes ticker{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+@keyframes popIn{from{transform:scale(.88);opacity:0;}to{transform:scale(1);opacity:1;}}
+@keyframes pulse{0%,100%{box-shadow:0 0 30px var(--rg);}50%{box-shadow:0 0 60px rgba(220,38,38,.65);}}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease;}
+.reveal.vis{opacity:1;transform:none;}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--r);animation:beat 1.4s ease-in-out infinite;}
+
+/* ════════════════════════════════
+   MODAL APLICATIE
+════════════════════════════════ */
+#modal-app{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.92);opacity:0;pointer-events:none;transition:opacity .35s;padding:16px;overflow-y:auto;}
+#modal-app.open{opacity:1;pointer-events:auto;}
+.mbox{background:var(--p2);border:1px solid var(--bd);border-radius:3px;width:100%;max-width:620px;padding:44px 40px;position:relative;box-shadow:0 0 80px rgba(220,38,38,.12);animation:popIn .35s ease both;max-height:90vh;overflow-y:auto;}
+.mclose{position:absolute;top:16px;right:18px;background:none;border:none;color:var(--g);font-size:20px;cursor:pointer;transition:color .2s;}
+.mclose:hover{color:var(--w);}
+.mtag{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--r);margin-bottom:8px;}
+.mtitle{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:4px;margin-bottom:6px;}
+.mtitle span{color:var(--r);}
+.mage{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--r);padding:5px 12px;border:1px solid var(--bd);display:inline-block;margin-bottom:28px;}
+.field{width:100%;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:var(--w);font-family:'Oxanium',sans-serif;font-size:13px;padding:13px 16px;border-radius:2px;outline:none;transition:border-color .2s;margin-bottom:10px;}
+.field:focus{border-color:var(--r);}
+textarea.field{resize:vertical;min-height:80px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.scen-box{background:rgba(220,38,38,.05);border:1px solid var(--bd);border-radius:2px;padding:16px 18px;margin-bottom:10px;font-size:12px;color:var(--g);line-height:1.8;}
+.scen-box strong{color:var(--w);}
+.scen-label{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--r);margin-bottom:6px;}
+.btn-sub{width:100%;background:var(--r);color:#fff;border:none;font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:3px;padding:15px;cursor:pointer;border-radius:2px;margin-top:6px;transition:background .2s,transform .15s;}
+.btn-sub:hover{background:#b91c1c;transform:translateY(-2px);}
+
+/* ════════════════════════════════
+   NAV + TICKER
+════════════════════════════════ */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 44px;background:rgba(5,5,6,.92);border-bottom:1px solid var(--bd);backdrop-filter:blur(12px);}
+.nbrand{display:flex;align-items:center;gap:12px;}
+.npulse{width:9px;height:9px;border-radius:50%;background:var(--r);box-shadow:0 0 8px var(--rg);animation:beat 1.4s ease-in-out infinite;}
+.nname{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:3px;}
+.nname span{color:var(--r);}
+.nsub{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:4px;color:var(--g);margin-top:1px;}
+.nlinks{display:flex;gap:24px;align-items:center;}
+.nlinks a{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--g);text-decoration:none;transition:color .2s;}
+.nlinks a:hover{color:var(--w);}
+.nbtn{font-family:'Oxanium',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#fff;background:var(--r);border:none;padding:7px 18px;cursor:pointer;border-radius:2px;transition:background .2s;}
+.nbtn:hover{background:#b91c1c;}
+.ticker-w{margin-top:60px;background:var(--r);height:32px;display:flex;align-items:center;overflow:hidden;position:relative;}
+.ticker-w::before,.ticker-w::after{content:'';position:absolute;top:0;bottom:0;width:60px;z-index:2;}
+.ticker-w::before{left:0;background:linear-gradient(90deg,var(--r),transparent);}
+.ticker-w::after{right:0;background:linear-gradient(-90deg,var(--r),transparent);}
+.ticker-t{display:flex;gap:60px;animation:ticker 24s linear infinite;white-space:nowrap;}
+.ticker-i{font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:3px;color:rgba(255,255,255,.9);display:flex;align-items:center;gap:12px;}
+.ticker-i::before{content:'✦';font-size:8px;}
+
+/* ════════════════════════════════
+   HERO
+════════════════════════════════ */
+#hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px;position:relative;overflow:hidden;background:radial-gradient(ellipse 55% 40% at 50% 90%,rgba(220,38,38,.1) 0%,transparent 70%),var(--bg);}
+#hero::before{content:'';position:absolute;bottom:0;left:-20%;right:-20%;height:260px;background:repeating-linear-gradient(90deg,transparent,transparent 79px,rgba(220,38,38,.07) 79px,rgba(220,38,38,.07) 80px),repeating-linear-gradient(0deg,transparent,transparent 79px,rgba(220,38,38,.07) 79px,rgba(220,38,38,.07) 80px);transform:perspective(500px) rotateX(65deg) translateY(50px);transform-origin:bottom;pointer-events:none;}
+.htag{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:5px;color:var(--r);margin-bottom:22px;opacity:0;animation:fadeUp .7s ease forwards;}
+.hring{width:140px;height:140px;border-radius:50%;border:2px solid var(--r);box-shadow:0 0 40px var(--rg),inset 0 0 24px rgba(220,38,38,.06);display:flex;align-items:center;justify-content:center;margin:0 auto 32px;opacity:0;animation:fadeUp .7s .1s ease forwards,pulse 3s 1.2s ease-in-out infinite;background:radial-gradient(circle,rgba(220,38,38,.08) 0%,transparent 70%);}
+.hring svg{width:76px;height:76px;}
+h1.hh1{font-family:'Bebas Neue',sans-serif;font-size:clamp(60px,12vw,120px);letter-spacing:10px;line-height:.9;opacity:0;animation:fadeUp .7s .2s ease forwards;}
+h1.hh1 span{color:var(--r);}
+.hsub{font-size:clamp(10px,1.6vw,14px);letter-spacing:6px;font-weight:600;color:var(--g);margin-top:14px;opacity:0;animation:fadeUp .7s .3s ease forwards;}
+.hline{width:90px;height:1px;background:linear-gradient(90deg,transparent,var(--r),transparent);margin:24px auto;opacity:0;animation:fadeUp .7s .4s ease forwards;}
+.hdesc{max-width:520px;font-size:14px;line-height:1.9;color:var(--g);opacity:0;animation:fadeUp .7s .5s ease forwards;margin-bottom:36px;}
+.hbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;opacity:0;animation:fadeUp .7s .6s ease forwards;}
+.btn-main{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:3px;padding:13px 36px;background:var(--r);color:#fff;border:none;border-radius:2px;cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s;}
+.btn-main:hover{transform:translateY(-3px);box-shadow:0 10px 30px var(--rg);}
+.btn-out{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:3px;padding:12px 36px;background:transparent;color:var(--w);border:1px solid var(--bd);border-radius:2px;cursor:pointer;text-decoration:none;transition:border-color .2s,color .2s,transform .2s;}
+.btn-out:hover{border-color:var(--r);color:var(--r);transform:translateY(-3px);}
+
+/* ════════════════════════════════
+   STATS
+════════════════════════════════ */
+.srow{display:flex;flex-wrap:wrap;background:var(--p1);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);}
+.stat{flex:1;min-width:120px;padding:22px 16px;text-align:center;border-right:1px solid var(--bd);}
+.stat:last-child{border-right:none;}
+.sn{font-family:'Bebas Neue',sans-serif;font-size:42px;color:var(--r);line-height:1;}
+.sl{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--g);text-transform:uppercase;margin-top:3px;}
+
+/* ════════════════════════════════
+   REGULAMENT
+════════════════════════════════ */
+.reg-bg{background:var(--p1);}
+.sec{padding:90px 44px;max-width:1200px;margin:0 auto;}
+.sec-full{padding:90px 0;}
+.si{max-width:1200px;margin:0 auto;padding:0 44px;}
+.stag{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--r);margin-bottom:8px;}
+.stitle{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,5vw,62px);letter-spacing:4px;line-height:1;margin-bottom:14px;}
+.stitle span{color:var(--r);}
+.sdesc{color:var(--g);font-size:14px;line-height:1.9;max-width:560px;margin-bottom:50px;}
+.ch{margin-bottom:52px;}
+.chtit{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:var(--r);padding-bottom:10px;border-bottom:1px solid var(--bd);margin-bottom:22px;display:flex;align-items:center;gap:10px;}
+.chnum{width:28px;height:28px;border-radius:50%;border:1px solid var(--r);display:flex;align-items:center;justify-content:center;font-size:12px;}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px;margin-bottom:14px;}
+.pc{background:var(--bg);padding:20px;border-left:3px solid var(--r);transition:background .2s;}
+.pc:hover{background:#0d0d0f;}
+.pt{font-weight:700;font-size:13px;margin-bottom:5px;}
+.pd{font-size:12px;color:var(--g);line-height:1.7;}
+table.rt{width:100%;border-collapse:collapse;}
+table.rt th{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--g);text-transform:uppercase;padding:9px 14px;text-align:left;border-bottom:1px solid var(--bd);}
+table.rt td{padding:13px 14px;font-size:12px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:top;}
+table.rt tr:hover td{background:rgba(220,38,38,.04);}
+.rb{display:inline-block;font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:2px;padding:2px 7px;border-radius:1px;background:var(--rd);color:var(--r);margin-right:4px;}
+.rdesc{color:var(--g);font-size:11px;line-height:1.6;margin-top:3px;}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:2px;}
+.cc{background:var(--bg);padding:26px;border-top:2px solid var(--r);transition:background .2s,transform .2s;}
+.cc:hover{background:#0d0d0f;transform:translateY(-3px);}
+.cn{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:2px;margin-bottom:8px;}
+.cdesc{font-size:12px;color:var(--g);line-height:1.7;}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:2px;margin-top:18px;}
+.rcode{background:var(--bg);padding:16px;text-align:center;border:1px solid rgba(255,255,255,.05);transition:border-color .2s;}
+.rcode:hover{border-color:var(--r);}
+.rcode.urg{background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.4);animation:urgPulse 2s ease-in-out infinite;}
+@keyframes urgPulse{0%,100%{border-color:rgba(220,38,38,.4);}50%{border-color:var(--r);box-shadow:0 0 12px var(--rg);}}
+.rcnum{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--r);line-height:1;}
+.rcl{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--g);text-transform:uppercase;margin-top:3px;}
+.dngrid{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+.dacard{background:rgba(21,128,61,.07);border:1px solid rgba(21,128,61,.2);padding:26px;border-radius:2px;}
+.nucard{background:rgba(220,38,38,.05);border:1px solid var(--bd);padding:26px;border-radius:2px;}
+.dat{color:#22c55e;font-weight:700;font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.nut{color:var(--r);font-weight:700;font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.dnl{list-style:none;display:flex;flex-direction:column;gap:9px;}
+.dnl li{font-size:12px;color:var(--g);line-height:1.7;display:flex;gap:9px;align-items:flex-start;}
+.dacard .dnl li::before{content:'›';color:#22c55e;flex-shrink:0;}
+.nucard .dnl li::before{content:'›';color:var(--r);flex-shrink:0;}
+.sanbox{background:rgba(220,38,38,.06);border:1px solid var(--bd);padding:24px 28px;margin-top:24px;border-radius:2px;}
+.sanh{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--r);margin-bottom:10px;}
+.sanl{list-style:none;display:flex;flex-direction:column;gap:7px;}
+.sanl li{font-size:12px;color:var(--g);line-height:1.7;display:flex;gap:8px;}
+.sanl li::before{content:'⚠';color:var(--r);}
+
+/* ════════════════════════════════
+   IERARHIE
+════════════════════════════════ */
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px;margin-top:14px;}
+.hcard{background:var(--p1);padding:22px 18px;border-top:3px solid transparent;transition:border-color .2s,transform .2s;position:relative;overflow:hidden;}
+.hcard.top{border-top-color:var(--r);}
+.hcard:hover{border-top-color:var(--r);transform:translateY(-4px);}
+.hcard::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at bottom left,rgba(220,38,38,.06) 0%,transparent 60%);opacity:0;transition:opacity .3s;}
+.hcard:hover::after{opacity:1;}
+.hlv{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--r);margin-bottom:5px;}
+.hn{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;margin-bottom:7px;}
+.hd{font-size:11px;color:var(--g);line-height:1.6;}
+
+/* ════════════════════════════════
+   CONTACT + FOOTER
+════════════════════════════════ */
+.cw{text-align:center;padding:100px 44px;background:radial-gradient(ellipse 65% 55% at 50% 100%,rgba(220,38,38,.09) 0%,transparent 70%),var(--bg);}
+.cbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px;}
+.cbtn{background:var(--p1);border:1px solid var(--bd);color:var(--w);text-decoration:none;display:flex;align-items:center;gap:10px;padding:18px 32px;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;border-radius:2px;transition:background .2s,border-color .2s,transform .2s;cursor:pointer;}
+.cbtn:hover{background:rgba(220,38,38,.1);border-color:var(--r);transform:translateY(-3px);}
+footer{background:#030304;border-top:1px solid var(--bd);padding:26px 44px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.fb{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:3px;}
+.fb span{color:var(--r);}
+.fc{font-family:'Share Tech Mono',monospace;font-size:9px;color:#333;letter-spacing:2px;}
+.fs{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--r);letter-spacing:2px;}
+
+/* ════════════════════════════════
+   LOGIN PAGE
+════════════════════════════════ */
+#page-login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 60% 50% at 50% 60%,rgba(220,38,38,.08) 0%,transparent 70%),var(--bg);padding:20px;}
+.lbox{background:var(--p2);border:1px solid var(--bd);border-radius:3px;width:100%;max-width:420px;padding:48px 40px;box-shadow:0 0 80px rgba(220,38,38,.1);}
+.ltag{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--r);margin-bottom:8px;text-align:center;}
+.ltitle{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:4px;text-align:center;margin-bottom:28px;}
+.ltitle span{color:var(--r);}
+.lerr{background:rgba(220,38,38,.1);border:1px solid var(--bd);color:var(--r);font-size:12px;padding:10px 14px;border-radius:2px;margin-bottom:14px;display:none;}
+.lerr.show{display:block;}
+.lsub{width:100%;margin-top:6px;}
+
+/* ════════════════════════════════
+   PANEL INTERN
+════════════════════════════════ */
+#page-panel{display:none;min-height:100vh;background:var(--bg);}
+#page-panel.active{display:flex;}
+.sidebar{width:240px;min-height:100vh;background:var(--p1);border-right:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;position:fixed;top:0;left:0;bottom:0;z-index:50;overflow-y:auto;}
+.sb-head{padding:22px 20px;border-bottom:1px solid var(--bd);}
+.sb-brand{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;}
+.sb-brand span{color:var(--r);}
+.sb-user{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--g);margin-top:4px;letter-spacing:2px;}
+.sb-rank{display:inline-block;font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;padding:2px 8px;background:var(--rd);color:var(--r);border-radius:1px;margin-top:4px;}
+.sb-nav{flex:1;padding:12px 0;}
+.sb-section{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:3px;color:#444;text-transform:uppercase;padding:14px 20px 6px;}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 20px;color:var(--g);font-size:12px;font-weight:600;cursor:pointer;transition:background .15s,color .15s;border-left:3px solid transparent;}
+.sb-item:hover{background:rgba(220,38,38,.06);color:var(--w);border-left-color:rgba(220,38,38,.3);}
+.sb-item.active{background:rgba(220,38,38,.1);color:var(--w);border-left-color:var(--r);}
+.sb-item .ico{width:16px;text-align:center;font-size:14px;}
+.sb-badge{margin-left:auto;background:var(--r);color:#fff;font-family:'Share Tech Mono',monospace;font-size:8px;padding:2px 6px;border-radius:10px;min-width:18px;text-align:center;}
+.sb-foot{padding:16px 20px;border-top:1px solid var(--bd);}
+.sb-logout{width:100%;background:rgba(220,38,38,.1);border:1px solid var(--bd);color:var(--r);font-family:'Oxanium',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:9px;cursor:pointer;border-radius:2px;transition:background .2s;}
+.sb-logout:hover{background:rgba(220,38,38,.2);}
+
+.main-content{margin-left:240px;flex:1;padding:32px;min-height:100vh;}
+.panel-view{display:none;}
+.panel-view.active{display:block;}
+.pv-head{margin-bottom:28px;}
+.pv-tag{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--r);margin-bottom:6px;}
+.pv-title{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:3px;}
+.pv-title span{color:var(--r);}
+
+/* Dashboard */
+.dash-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:28px;}
+.ds-card{background:var(--p2);border:1px solid var(--bds);border-radius:2px;padding:20px;border-top:2px solid transparent;transition:border-top-color .2s;}
+.ds-card.red{border-top-color:var(--r);}
+.ds-card.green{border-top-color:var(--green);}
+.ds-card.blue{border-top-color:var(--blue);}
+.ds-card.yellow{border-top-color:var(--yellow);}
+.ds-num{font-family:'Bebas Neue',sans-serif;font-size:42px;line-height:1;margin-bottom:4px;}
+.ds-card.red .ds-num{color:var(--r);}
+.ds-card.green .ds-num{color:var(--green);}
+.ds-card.blue .ds-num{color:var(--blue);}
+.ds-card.yellow .ds-num{color:var(--yellow);}
+.ds-label{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--g);text-transform:uppercase;}
+
+/* Anunturi/Chat/etc */
+.feed{display:flex;flex-direction:column;gap:10px;max-height:500px;overflow-y:auto;padding-right:4px;}
+.feed-item{background:var(--p2);border:1px solid var(--bds);border-radius:2px;padding:16px 18px;position:relative;}
+.feed-item.unread{border-left:3px solid var(--r);}
+.fi-head{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.fi-author{font-weight:700;font-size:13px;}
+.fi-rank{font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:2px;padding:2px 6px;background:var(--rd);color:var(--r);border-radius:1px;}
+.fi-time{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--g);margin-left:auto;}
+.fi-body{font-size:13px;color:var(--g);line-height:1.7;}
+.fi-title{font-weight:700;font-size:14px;margin-bottom:4px;}
+.compose{background:var(--p2);border:1px solid var(--bds);border-radius:2px;padding:18px;margin-bottom:16px;}
+.compose textarea{width:100%;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:var(--w);font-family:'Oxanium',sans-serif;font-size:13px;padding:12px 14px;border-radius:2px;outline:none;resize:vertical;min-height:70px;transition:border-color .2s;margin-bottom:10px;}
+.compose textarea:focus{border-color:var(--r);}
+.compose input{width:100%;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:var(--w);font-family:'Oxanium',sans-serif;font-size:13px;padding:11px 14px;border-radius:2px;outline:none;transition:border-color .2s;margin-bottom:10px;}
+.compose input:focus{border-color:var(--r);}
+.btn-post{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;padding:10px 28px;background:var(--r);color:#fff;border:none;border-radius:2px;cursor:pointer;transition:background .2s;}
+.btn-post:hover{background:#b91c1c;}
+.btn-sm{font-family:'Oxanium',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;padding:5px 12px;border:1px solid var(--bd);background:transparent;color:var(--g);border-radius:2px;cursor:pointer;transition:color .2s,border-color .2s;}
+.btn-sm:hover{color:var(--w);border-color:var(--r);}
+.btn-sm.green{border-color:rgba(34,197,94,.3);color:var(--green);}
+.btn-sm.green:hover{border-color:var(--green);background:rgba(34,197,94,.1);}
+.btn-sm.red{border-color:var(--bd);color:var(--r);}
+.btn-sm.red:hover{background:var(--rd);}
+.btn-sm.blue{border-color:rgba(59,130,246,.3);color:var(--blue);}
+.btn-sm.blue:hover{background:rgba(59,130,246,.1);}
+
+/* Apeluri dispecer */
+.apel-item{background:var(--p2);border:1px solid var(--bds);border-radius:2px;padding:16px 18px;display:flex;align-items:center;gap:14px;}
+.apel-item.new{border-left:3px solid var(--yellow);animation:apelBlink 2s ease-in-out 3;}
+@keyframes apelBlink{0%,100%{background:var(--p2);}50%{background:rgba(245,158,11,.05);}}
+.apel-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.apel-dot.open{background:var(--yellow);box-shadow:0 0 8px rgba(245,158,11,.5);}
+.apel-dot.accepted{background:var(--green);}
+.apel-dot.closed{background:#444;}
+.apel-info{flex:1;}
+.apel-who{font-weight:700;font-size:13px;margin-bottom:2px;}
+.apel-msg{font-size:12px;color:var(--g);}
+.apel-time{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--g);}
+
+/* Pontaj */
+.pontaj-box{background:var(--p2);border:1px solid var(--bds);border-radius:2px;padding:28px;text-align:center;max-width:340px;margin:0 auto 24px;}
+.pontaj-timer{font-family:'Bebas Neue',sans-serif;font-size:64px;color:var(--r);letter-spacing:4px;line-height:1;margin:20px 0;}
+.pontaj-status{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;margin-bottom:20px;}
+.pontaj-status.on{color:var(--green);}
+.pontaj-status.off{color:var(--g);}
+.btn-pon{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:3px;padding:13px 40px;border:none;border-radius:2px;cursor:pointer;transition:transform .2s,box-shadow .2s;}
+.btn-pon.start{background:var(--green);color:#000;}
+.btn-pon.start:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(34,197,94,.3);}
+.btn-pon.stop{background:var(--r);color:#fff;}
+.btn-pon.stop:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--rg);}
+.pon-log{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;}
+.pon-entry{background:var(--p2);border:1px solid var(--bds);border-radius:2px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;}
+.pon-date{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--g);}
+.pon-dur{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--r);letter-spacing:2px;}
+
+/* Cereri */
+.cerere-form{background:var(--p2);border:1px solid var(--bds);border-radius:2px;padding:22px;margin-bottom:16px;}
+.cerere-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;margin-bottom:14px;color:var(--r);}
+.select-f{width:100%;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:var(--w);font-family:'Oxanium',sans-serif;font-size:13px;padding:11px 14px;border-radius:2px;outline:none;margin-bottom:10px;appearance:none;}
+.cerere-item{background:var(--p2);border:1px solid var(--bds);border-radius:2px;padding:14px 16px;display:flex;align-items:center;gap:12px;}
+.cerere-type{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;padding:3px 8px;border-radius:1px;}
+.cerere-type.concediu{background:rgba(59,130,246,.1);color:var(--blue);}
+.cerere-type.bls{background:rgba(245,158,11,.1);color:var(--yellow);}
+.cerere-type.radio{background:rgba(34,197,94,.1);color:var(--green);}
+.cerere-who{flex:1;font-size:13px;font-weight:600;}
+.cerere-desc{font-size:11px;color:var(--g);margin-top:2px;}
+.status-badge{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:1px;padding:3px 8px;border-radius:1px;}
+.status-badge.pending{background:rgba(245,158,11,.1);color:var(--yellow);}
+.status-badge.ok{background:rgba(34,197,94,.1);color:var(--green);}
+.status-badge.no{background:var(--rd);color:var(--r);}
+
+/* Aplicatii */
+.apl-item{background:var(--p2);border:1px solid var(--bds);border-radius:2px;padding:18px 20px;margin-bottom:8px;}
+.apl-head{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.apl-name{font-weight:700;font-size:14px;}
+.apl-info{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:10px;}
+.apl-field{background:rgba(255,255,255,.02);border:1px solid var(--bds);padding:8px 10px;border-radius:2px;}
+.apl-fl{font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:2px;color:var(--g);margin-bottom:3px;}
+.apl-fv{font-size:12px;}
+.apl-scen{background:rgba(220,38,38,.04);border:1px solid var(--bd);padding:12px 14px;border-radius:2px;font-size:12px;color:var(--g);line-height:1.7;margin-bottom:10px;}
+.apl-scen strong{color:var(--w);}
+.apl-actions{display:flex;gap:8px;}
+
+/* Grade (admin) */
+.grade-item{background:var(--p2);border:1px solid var(--bds);border-radius:2px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+.grade-avatar{width:38px;height:38px;border-radius:50%;background:var(--rd);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--r);}
+.grade-info{flex:1;}
+.grade-username{font-weight:700;font-size:13px;}
+.grade-current{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--g);margin-top:2px;}
+.grade-select{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:var(--w);font-family:'Oxanium',sans-serif;font-size:12px;padding:6px 10px;border-radius:2px;outline:none;margin-right:8px;}
+
+/* Responsive */
+@media(max-width:768px){
+  nav{padding:0 18px;}
+  .nlinks{display:none;}
+  .sec,.si{padding-left:18px;padding-right:18px;}
+  .frow{grid-template-columns:1fr;}
+  .dngrid{grid-template-columns:1fr;}
+  .sidebar{width:200px;}
+  .main-content{margin-left:200px;padding:18px;}
+  .mbox{padding:24px 18px;}
+  footer{flex-direction:column;text-align:center;padding:18px;}
+}
+@media(max-width:600px){
+  .sidebar{transform:translateX(-100%);}
+  .main-content{margin-left:0;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     MODAL APLICAȚIE PUBLICĂ
+══════════════════════════════════════════ -->
+<div id="modal-app">
+<div class="mbox">
+  <button class="mclose" onclick="closeModal()">✕</button>
+  <p class="mtag">// FORMULAR RECRUTARE SMURD</p>
+  <h2 class="mtitle">APLICĂ LA <span>SMURD</span></h2>
+  <div class="mage"><span class="dot" style="margin-right:7px;"></span>VÂRSTA MINIMĂ: 14 ANI</div>
+
+  <div id="modal-success" class="hidden" style="text-align:center;padding:30px 0;">
+    <div style="font-size:48px;margin-bottom:16px;">✅</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;margin-bottom:8px;">APLICAȚIE TRIMISĂ!</div>
+    <div style="font-size:13px;color:var(--g);">Vei fi contactat pe Discord în curând. Succes!</div>
+  </div>
+
+  <div id="modal-form">
+    <div class="frow">
+      <input class="field" type="text" id="f-numeic" placeholder="Nume Prenume (IC)">
+      <input class="field" type="text" id="f-discord" placeholder="Nume Discord (#tag)">
+    </div>
+    <div class="frow">
+      <input class="field" type="number" id="f-varsta" placeholder="Vârstă (OOC)" min="14" max="99">
+      <input class="field" type="text" id="f-ore" placeholder="Ore RP pe server">
+    </div>
+    <textarea class="field" id="f-motivatie" placeholder="De ce vrei să intri în SMURD? (minim 3 propoziții)"></textarea>
+    <textarea class="field" id="f-descriere" placeholder="Descrie-te în câteva cuvinte..."></textarea>
+
+    <div class="scen-label">📋 SCENARIU RP — CITEȘTE ȘI RĂSPUNDE MAI JOS</div>
+    <div class="scen-box">
+      <strong>Situație:</strong> Un bărbat de aproximativ 45 de ani s-a prăbușit în timpul antrenamentului și nu mai răspunde.<br><br>
+      <strong>La sosire:</strong><br>
+      • Pacientul este întins pe podea.<br>
+      • Un martor spune că bărbatul s-a plâns de dureri în piept înainte să cadă.<br>
+      • Pacientul nu răspunde la stimuli și respiră foarte greu.<br>
+      • În jur sunt mai multe persoane panicate.<br><br>
+      <em style="color:var(--r);">→ Ce faci? Descrie intervenția ta pas cu pas (IC).</em>
+    </div>
+    <textarea class="field" id="f-scenariu" placeholder="Răspunsul tău la scenariu (IC)..." style="min-height:100px;"></textarea>
+    <button class="btn-sub" onclick="submitApp()">TRIMITE APLICAȚIA →</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: SITE PUBLIC
+══════════════════════════════════════════ -->
+<div id="page-public" class="page active">
+
+  <!-- NAV -->
+  <nav>
+    <div class="nbrand">
+      <div class="npulse"></div>
+      <div>
+        <div class="nname"><span>SMURD</span> DEPT</div>
+        <div class="nsub">UNITED ROMANIA RP</div>
+      </div>
+    </div>
+    <div class="nlinks">
+      <a href="#regulament">Regulament</a>
+      <a href="#ierarhie">Ierarhie</a>
+      <a href="#contact">Contact</a>
+      <button class="nbtn" onclick="openModal()">Aplică (14+)</button>
+      <button class="nbtn" style="background:transparent;border:1px solid var(--bd);color:var(--g);" onclick="showPage('login')">LOGIN</button>
+    </div>
+  </nav>
+
+  <!-- TICKER -->
+  <div class="ticker-w">
+    <div class="ticker-t">
+      <span class="ticker-i">RECRUTĂRI ACTIVE — VÂRSTA MINIMĂ 14 ANI</span>
+      <span class="ticker-i">UNITED ROMANIA RP · FIVEM · HARDCORE ROLEPLAY</span>
+      <span class="ticker-i">SMURD — SERVICIU MOBIL DE URGENȚĂ REANIMARE ȘI DESCARCERARE</span>
+      <span class="ticker-i">APLICĂ ACUM — CITEȘTE REGULAMENTUL ÎNAINTE</span>
+      <span class="ticker-i">RECRUTĂRI ACTIVE — VÂRSTA MINIMĂ 14 ANI</span>
+      <span class="ticker-i">UNITED ROMANIA RP · FIVEM · HARDCORE ROLEPLAY</span>
+      <span class="ticker-i">SMURD — SERVICIU MOBIL DE URGENȚĂ REANIMARE ȘI DESCARCERARE</span>
+      <span class="ticker-i">APLICĂ ACUM — CITEȘTE REGULAMENTUL ÎNAINTE</span>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section id="hero">
+    <p class="htag">// HARDCORE ROLEPLAY · URGENȚE MEDICALE · FIVEM</p>
+    <div class="hring">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <rect x="43" y="22" width="14" height="56" rx="3" fill="#dc2626"/>
+        <rect x="22" y="43" width="56" height="14" rx="3" fill="#dc2626"/>
+        <circle cx="50" cy="50" r="44" stroke="#dc2626" stroke-width="1.5" fill="none" opacity=".5"/>
+        <circle cx="50" cy="50" r="36" stroke="#dc2626" stroke-width="1" fill="none" opacity=".25"/>
+      </svg>
+    </div>
+    <h1 class="hh1">SALVĂM <span>VIEȚI</span></h1>
+    <p class="hsub">Serviciu Mobil de Urgență · Reanimare și Descarcerare</p>
+    <div class="hline"></div>
+    <p class="hdesc">Departamentul SMURD din United Romania RP oferă cel mai realist standard de urgențe medicale. Nu suntem doar furnizori de servicii — suntem arhitecți ai imersiunii.</p>
+    <div class="hbtns">
+      <button class="btn-main" onclick="openModal()">Aplică Acum (14+)</button>
+      <a href="#regulament" class="btn-out">Regulament</a>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="srow">
+    <div class="stat"><div class="sn">14+</div><div class="sl">Vârstă Minimă</div></div>
+    <div class="stat"><div class="sn">8</div><div class="sl">Grade</div></div>
+    <div class="stat"><div class="sn">3</div><div class="sl">Certificări</div></div>
+    <div class="stat"><div class="sn">24/7</div><div class="sl">Serviciu Activ</div></div>
+    <div class="stat"><div class="sn">0</div><div class="sl">Toleranță Toxicitate</div></div>
+  </div>
+
+  <!-- REGULAMENT -->
+  <div id="regulament" class="reg-bg">
+  <div class="sec-full">
+  <div class="si">
+    <p class="stag reveal">// CODUL MEDICAL · v1.2</p>
+    <h2 class="stitle reveal">Regula<span>ment</span></h2>
+    <p class="sdesc reveal">Regulamentul complet al Departamentului SMURD. Citește cu atenție înainte de a aplica. Nerespectarea duce la sancționare sau excludere.</p>
+
+    <!-- CAP 1 -->
+    <div class="ch reveal">
+      <div class="chtit"><span class="chnum">1</span>Introducere și Principii Generale</div>
+      <p style="color:var(--g);font-size:13px;line-height:1.9;margin-bottom:20px;border-left:3px solid var(--r);padding-left:16px;font-style:italic;">"Nu suntem doar furnizori de servicii, ci arhitecți ai imersiunii, transformând mecanicile de joc în experiențe medicale veridice."</p>
+      <p style="color:var(--g);font-size:13px;line-height:1.9;margin-bottom:22px;">Misiunea Departamentului SMURD în cadrul United Romania RP este de a oferi un standard de <strong style="color:var(--w);">Hardcore Roleplay</strong> în gestionarea urgențelor medicale. Fiecare membru are obligația de a menține un comportament profesional impecabil, respectând ierarhia și protocoalele fără excepție. Încălcarea regulamentului general al serverului sub pretextul activității medicale este strict interzisă.</p>
+      <div class="pgrid">
+        <div class="pc"><div class="pt">Promptitudine Tehnică</div><div class="pd">Reacția la apel înseamnă și pregătirea echipamentului în deplasare.</div></div>
+        <div class="pc"><div class="pt">Profesionalism Absolut</div><div class="pd">Limbaj IC adecvat, fără termeni OOC în prezența civililor.</div></div>
+        <div class="pc"><div class="pt">Colaborare Inter-instituțională</div><div class="pd">Coordonare tactică cu Poliția pentru securizarea scenelor.</div></div>
+        <div class="pc"><div class="pt">Integritate și Disciplină</div><div class="pd">Respect strict pentru lanțul de comandă și etica medicală.</div></div>
+      </div>
+    </div>
+
+    <!-- CAP 2 -->
+    <div class="ch reveal">
+      <div class="chtit"><span class="chnum">2</span>Ierarhia Departamentală și Lanțul de Comandă</div>
+      <p style="color:var(--g);font-size:13px;line-height:1.9;margin-bottom:20px;">Structura ierarhică este rigidă și trebuie respectată pentru a asigura eficiența operațională. Orice problemă se raportează direct superiorului ierarhic imediat.</p>
+      <table class="rt">
+        <thead><tr><th>Grad</th><th>Rol</th><th>Responsabilități</th></tr></thead>
+        <tbody>
+          <tr><td><span class="rb">LIDER</span><strong>Director General</strong></td><td style="color:var(--g);font-size:11px;">Management Strategic</td><td><div class="rdesc">Relații externe cu Guvernul, decizii finale, viziunea departamentului.</div></td></tr>
+          <tr><td><span class="rb">CO-LIDER</span><strong>Director Adjunct</strong></td><td style="color:var(--g);font-size:11px;">Logistică</td><td><div class="rdesc">Buget de medicamente, înlocuirea Liderului în absență.</div></td></tr>
+          <tr><td><span class="rb">CONDUCERE</span><strong>Conducere</strong></td><td style="color:var(--g);font-size:11px;">Grad Opțional</td><td><div class="rdesc">Grad special care oferă membrilor cu grade mai mici responsabilitățile gradelor superioare, la nevoie.</div></td></tr>
+          <tr><td><span class="rb">ADMIN</span><strong>Medic Instructor</strong></td><td style="color:var(--g);font-size:11px;">Administrativ</td><td><div class="rdesc">Verificare rapoarte/log-uri, coordonare antrenamente. Acceptă cereri tester BLS.</div></td></tr>
+          <tr><td><strong>Instructor BLS</strong></td><td style="color:var(--g);font-size:11px;">Specializat</td><td><div class="rdesc">Responsabil exclusiv pentru testarea și certificarea BLS a membrilor.</div></td></tr>
+          <tr><td><strong>Instructor Radio</strong></td><td style="color:var(--g);font-size:11px;">Specializat</td><td><div class="rdesc">Responsabil exclusiv pentru testarea și certificarea Radio a membrilor.</div></td></tr>
+          <tr><td><strong>Medic Chirurg</strong></td><td style="color:var(--g);font-size:11px;">Specialist</td><td><div class="rdesc">Responsabil pentru operațiile complexe din spital.</div></td></tr>
+          <tr><td><strong>Medic Primar</strong></td><td style="color:var(--g);font-size:11px;">Senior</td><td><div class="rdesc">Supervizează calitatea RP-ului pe teren și în spital; organizează examinări.</div></td></tr>
+          <tr><td><strong>Medic Specialist</strong></td><td style="color:var(--g);font-size:11px;">Autonom</td><td><div class="rdesc">Coordonează unități de intervenție rapidă, instruiește rezidenți. Comunică cu PD la jafuri.</div></td></tr>
+          <tr><td><strong>Medic Rezident</strong></td><td style="color:var(--g);font-size:11px;">În Formare</td><td><div class="rdesc">Operează singur doar cu aprobarea unui Specialist.</div></td></tr>
+          <tr><td><strong style="color:var(--g);">Asistent Paramedic / Voluntar</strong></td><td style="color:var(--g);font-size:11px;">Inițiere</td><td><div class="rdesc">Nivel de inițiere — fără drept de decizie.</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- CAP 3 -->
+    <div class="ch reveal">
+      <div class="chtit"><span class="chnum">3</span>Certificări și Specializări Obligatorii</div>
+      <div class="cgrid">
+        <div class="cc">
+          <div class="cn">🩺 B.L.S.</div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--r);margin-bottom:8px;">BASIC LIFE SUPPORT</div>
+          <div class="cdesc">Permite utilizarea medkit-ului în RP și a manevrelor de resuscitare. Inițierea testului este posibilă de la gradul de Voluntar. Certificatul este acordat de <strong style="color:var(--w);">Instructorul BLS</strong>.</div>
+        </div>
+        <div class="cc">
+          <div class="cn">📻 Certificat Radio</div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--r);margin-bottom:8px;">COMUNICAȚII</div>
+          <div class="cdesc">Permite folosirea căștii radio. Fără acest certificat <strong style="color:var(--w);">NU aveți voie să comunicați pe cască</strong>. Precizați callsign-ul, gradul și numărul acțiunii. Acordat de <strong style="color:var(--w);">Instructorul Radio</strong>.</div>
+        </div>
+        <div class="cc">
+          <div class="cn">🚁 Certificat Heli / Moto</div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--r);margin-bottom:8px;">VEHICULE SPECIALE</div>
+          <div class="cdesc"><strong style="color:var(--w);">Heliocopterul</strong> — doar la jafuri, transport la spital sau apeluri inaccesibile. <strong style="color:var(--w);">Motocicleta</strong> — off-road sau zone aglomerate. Ambele strict în urgențe maxime.</div>
+        </div>
+      </div>
+      <div style="margin-top:32px;">
+        <p style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--g);margin-bottom:4px;">📡 PROTOCOALE RADIO — CODURI CERTIFICATE</p>
+        <div class="rgrid">
+          <div class="rcode"><div class="rcnum">10-4</div><div class="rcl">Recepționat / Înțeles</div></div>
+          <div class="rcode"><div class="rcnum">10-7</div><div class="rcl">Indisponibil (Off-duty)</div></div>
+          <div class="rcode"><div class="rcnum">10-8</div><div class="rcl">Disponibil (On-duty)</div></div>
+          <div class="rcode"><div class="rcnum">10-20</div><div class="rcl">Locația Curentă</div></div>
+          <div class="rcode"><div class="rcnum">10-22</div><div class="rcl">Ignorați Ultima Trans.</div></div>
+          <div class="rcode urg"><div class="rcnum">10-33</div><div class="rcl" style="color:#f87171;">URGENȚĂ MAXIMĂ</div></div>
+          <div class="rcode"><div class="rcnum">10-99</div><div class="rcl">Scenă Curată / Încheiată</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAP 4 -->
+    <div class="ch reveal">
+      <div class="chtit"><span class="chnum">4</span>Sistemul de Sancțiuni</div>
+      <div class="sanbox">
+        <div class="sanh">⚠ ATENȚIE — REGULI SANCȚIONABILE</div>
+        <ul class="sanl">
+          <li>Acumularea a <strong style="color:var(--w);">3/3 FW</strong> duce la demitere (Wipe).</li>
+          <li>FW se acordă pentru: comportament non-RP, ignorarea apelurilor on-duty, nerespectarea minimului gradului.</li>
+          <li><strong style="color:var(--w);">Toxicitate</strong> față de cetățeni/colegi, pokemoneli sau implicarea în activități ilegale duc direct la <strong style="color:var(--r);">excludere din facțiune.</strong></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- CAP 5 -->
+    <div class="ch reveal">
+      <div class="chtit"><span class="chnum">5</span>Jafuri și Răpiri</div>
+      <div class="dngrid">
+        <div class="dacard">
+          <div class="dat">✓ Așa DA</div>
+          <ul class="dnl">
+            <li>Medicul rămâne în spatele liniei de asediu a Poliției până când zona este declarată „Code 4" / „Clear".</li>
+            <li><strong style="color:var(--w);">Fear RP</strong>: dacă ești luat ostatic, cooperezi total. Nu ești erou, ești medic.</li>
+            <li>Medicul Specialist comunică prin radio cu coordonatorul PD pentru a stabili unde vor fi preluați răniții.</li>
+          </ul>
+        </div>
+        <div class="nucard">
+          <div class="nut">✕ Așa NU</div>
+          <ul class="dnl">
+            <li>Intervenția sub focuri de armă (Crossfire). Dacă zboară gloanțele, medicul se adăpostește.</li>
+            <li>Medicii <strong style="color:var(--w);">NU poartă arme</strong> sub nicio formă — nici letale, nici taser, nici în Medicină Militară.</li>
+            <li>Siguranța personalului medical nu este negociabilă — viața medicului primează.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div></div></div>
+
+  <!-- IERARHIE -->
+  <section id="ierarhie" class="sec">
+    <p class="stag reveal">// LANȚUL DE COMANDĂ</p>
+    <h2 class="stitle reveal">Ierar<span>hie</span></h2>
+    <p class="sdesc reveal">Structura departamentului. Gradele pot fi acordate de Director General sau Admin.</p>
+    <div class="hgrid">
+      <div class="hcard top reveal"><div class="hlv">LIDER · LVL 11</div><div class="hn">Director General</div><div class="hd">Management strategic, decizii finale, acordare grade.</div></div>
+      <div class="hcard reveal"><div class="hlv">CO-LIDER · LVL 10</div><div class="hn">Director Adjunct</div><div class="hd">Logistică, buget, înlocuire lider.</div></div>
+      <div class="hcard reveal" style="border-top-color:var(--yellow);"><div class="hlv" style="color:var(--yellow);">CONDUCERE · LVL 09</div><div class="hn">Conducere</div><div class="hd">Grad opțional. Responsabilități extinse pentru grade inferioare.</div></div>
+      <div class="hcard reveal"><div class="hlv">ADMIN · LVL 08</div><div class="hn">Medic Instructor</div><div class="hd">Rapoarte/log-uri, antrenamente, acordare grade (cu permisiune).</div></div>
+      <div class="hcard reveal"><div class="hlv">SPEC · LVL 07</div><div class="hn">Instructor BLS</div><div class="hd">Testare și certificare BLS pentru toți membrii.</div></div>
+      <div class="hcard reveal"><div class="hlv">SPEC · LVL 06</div><div class="hn">Instructor Radio</div><div class="hd">Testare și certificare Radio pentru toți membrii.</div></div>
+      <div class="hcard reveal"><div class="hlv">CHIRURG · LVL 05</div><div class="hn">Medic Chirurg</div><div class="hd">Operații complexe din spital.</div></div>
+      <div class="hcard reveal"><div class="hlv">PRIMAR · LVL 04</div><div class="hn">Medic Primar</div><div class="hd">Supervizare RP teren, examinări.</div></div>
+      <div class="hcard reveal"><div class="hlv">SPECIALIST · LVL 03</div><div class="hn">Medic Specialist</div><div class="hd">Intervenții rapide, instruire rezidenți.</div></div>
+      <div class="hcard reveal"><div class="hlv">REZIDENT · LVL 02</div><div class="hn">Medic Rezident</div><div class="hd">În formare, cu aprobare Specialist.</div></div>
+      <div class="hcard reveal" style="border-top-color:rgba(255,255,255,.08);"><div class="hlv" style="color:#555;">INIȚIERE · LVL 01</div><div class="hn" style="color:var(--g);">Asistent / Voluntar</div><div class="hd">Nivel de intrare, fără drept de decizie.</div></div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <div class="cw" id="contact">
+    <p class="stag" style="display:block;text-align:center;">// ALĂTURĂ-TE ECHIPEI</p>
+    <h2 class="stitle" style="text-align:center;">Con<span>tact</span></h2>
+    <p style="color:var(--g);font-size:14px;line-height:1.9;max-width:460px;margin:0 auto;">Toate comunicările oficiale se fac prin Discord-ul serverului United Romania RP.</p>
+    <div class="cbtns">
+      <a href="https://discord.gg/unitedromania" target="_blank" class="cbtn">💬 Discord Server</a>
+      <a href="#" class="cbtn">🎮 Conectează-te FiveM</a>
+      <button class="cbtn" onclick="openModal()">📝 Formular Aplicație</button>
+      <button class="cbtn" onclick="showPage('login')">🔐 Login Membri</button>
+    </div>
+  </div>
+
+  <footer>
+    <div class="fb"><span>SMURD</span> · UNITED ROMANIA RP</div>
+    <div class="fc">© 2026 SMURD DEPT — UNITED ROMANIA RP</div>
+    <div class="fs"><span class="dot" style="margin-right:5px;"></span>FIVEM SERVER</div>
+  </footer>
+</div><!-- end page-public -->
+
+<!-- ══════════════════════════════════════════
+     PAGE: LOGIN
+══════════════════════════════════════════ -->
+<div id="page-login" class="page">
+  <div style="position:fixed;top:16px;left:16px;z-index:10;">
+    <button onclick="showPage('public')" style="background:none;border:1px solid var(--bd);color:var(--g);font-size:12px;font-family:'Oxanium',sans-serif;padding:7px 14px;cursor:pointer;border-radius:2px;transition:color .2s;">← Înapoi la site</button>
+  </div>
+  <div id="page-login-inner" style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 60% 50% at 50% 60%,rgba(220,38,38,.08) 0%,transparent 70%),var(--bg);padding:20px;">
+    <div class="lbox">
+      <p class="ltag">// ACCES MEMBRI SMURD</p>
+      <h2 class="ltitle"><span>SMURD</span> PANEL</h2>
+      <div class="lerr" id="lerr">Username sau parolă incorectă.</div>
+      <input class="field" type="text" id="l-user" placeholder="Username" autocomplete="off">
+      <input class="field" type="password" id="l-pass" placeholder="Parolă">
+      <button class="btn-sub lsub" onclick="doLogin()">INTRĂ ÎN PANEL</button>
+      <p style="text-align:center;font-size:11px;color:var(--g);margin-top:14px;">Cont nou? Aplică mai întâi prin formularul public.<br>Conturile sunt create de Admin după acceptare.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PAGE: PANEL INTERN
+══════════════════════════════════════════ -->
+<div id="page-panel">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-head">
+      <div class="sb-brand"><span>SMURD</span> PANEL</div>
+      <div class="sb-user" id="sb-username">—</div>
+      <div class="sb-rank" id="sb-rank">—</div>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-section">General</div>
+      <div class="sb-item active" onclick="showView('dashboard')"><span class="ico">📊</span>Dashboard</div>
+
+      <div class="sb-section">Comunicare</div>
+      <div class="sb-item" onclick="showView('anunturi')"><span class="ico">📢</span>Anunțuri <span class="sb-badge" id="badge-anunturi">0</span></div>
+      <div class="sb-item" onclick="showView('chat')"><span class="ico">💬</span>Chat Intern <span class="sb-badge" id="badge-chat">0</span></div>
+
+      <div class="sb-section">Operațional</div>
+      <div class="sb-item" onclick="showView('apeluri')"><span class="ico">🚨</span>Apeluri Dispecer <span class="sb-badge" id="badge-apeluri" style="background:var(--yellow);color:#000;">0</span></div>
+      <div class="sb-item" onclick="showView('pontaj')"><span class="ico">⏱</span>Pontaj</div>
+
+      <div class="sb-section">Cereri</div>
+      <div class="sb-item" onclick="showView('cereri')"><span class="ico">📋</span>Cereri <span class="sb-badge" id="badge-cereri">0</span></div>
+
+      <div class="sb-section" id="sb-sec-admin" style="display:none;">Admin</div>
+      <div class="sb-item" id="sb-aplicatii" style="display:none;" onclick="showView('aplicatii')"><span class="ico">📝</span>Aplicații <span class="sb-badge" id="badge-apl">0</span></div>
+      <div class="sb-item" id="sb-grade" style="display:none;" onclick="showView('grade')"><span class="ico">🏅</span>Gestionare Grade</div>
+    </div>
+    <div class="sb-foot">
+      <button class="sb-logout" onclick="doLogout()">⬅ DECONECTARE</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+
+    <!-- DASHBOARD -->
+    <div class="panel-view active" id="view-dashboard">
+      <div class="pv-head">
+        <p class="pv-tag">// PANOU PRINCIPAL</p>
+        <h2 class="pv-title">Bun venit, <span id="dash-name">—</span></h2>
+      </div>
+      <div class="dash-stats">
+        <div class="ds-card red"><div class="ds-num" id="ds-membri">—</div><div class="ds-label">Membri Activi</div></div>
+        <div class="ds-card yellow"><div class="ds-num" id="ds-anunturi">—</div><div class="ds-label">Anunțuri Noi</div></div>
+        <div class="ds-card blue"><div class="ds-num" id="ds-chat">—</div><div class="ds-label">Mesaje Chat</div></div>
+        <div class="ds-card green"><div class="ds-num" id="ds-apeluri">—</div><div class="ds-label">Apeluri Active</div></div>
+        <div class="ds-card red"><div class="ds-num" id="ds-cereri">—</div><div class="ds-label">Cereri Pendinte</div></div>
+        <div class="ds-card yellow"><div class="ds-num" id="ds-apl">—</div><div class="ds-label">Aplicații Noi</div></div>
+      </div>
+      <div style="background:var(--p2);border:1px solid var(--bds);border-radius:2px;padding:20px;">
+        <p style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--r);margin-bottom:12px;">📡 ACTIVITATE RECENTĂ</p>
+        <div id="activity-feed" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:12px;color:var(--g);padding:10px 0;border-bottom:1px solid var(--bds);">Nu există activitate recentă.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANUNȚURI -->
+    <div class="panel-view" id="view-anunturi">
+      <div class="pv-head">
+        <p class="pv-tag">// CAMERĂ ANUNȚURI</p>
+        <h2 class="pv-title">Anun<span>țuri</span></h2>
+      </div>
+      <div id="compose-anunturi" class="compose hidden">
+        <p style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;margin-bottom:12px;">NOU ANUNȚ</p>
+        <input id="anunt-title" placeholder="Titlu anunț...">
+        <textarea id="anunt-body" placeholder="Conținut anunț..."></textarea>
+        <button class="btn-post" onclick="postAnunt()">POSTEAZĂ ANUNȚ</button>
+      </div>
+      <div class="feed" id="feed-anunturi">
+        <div style="font-size:13px;color:var(--g);padding:20px;text-align:center;">Nu există anunțuri momentan.</div>
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="panel-view" id="view-chat">
+      <div class="pv-head">
+        <p class="pv-tag">// CHAT INTERN MEMBRI</p>
+        <h2 class="pv-title">Chat <span>Intern</span></h2>
+      </div>
+      <div class="compose">
+        <textarea id="chat-msg" placeholder="Scrie un mesaj..."></textarea>
+        <button class="btn-post" onclick="postChat()">TRIMITE</button>
+      </div>
+      <div class="feed" id="feed-chat">
+        <div style="font-size:13px;color:var(--g);padding:20px;text-align:center;">Chat-ul este gol. Fii primul care scrie!</div>
+      </div>
+    </div>
+
+    <!-- APELURI DISPECER -->
+    <div class="panel-view" id="view-apeluri">
+      <div class="pv-head">
+        <p class="pv-tag">// CAMERĂ APELURI DISPECER</p>
+        <h2 class="pv-title">Apeluri <span>Dispecer</span></h2>
+      </div>
+      <div class="compose">
+        <textarea id="apel-msg" placeholder="Descriere urgență / locație..."></textarea>
+        <button class="btn-post" style="background:var(--yellow);color:#000;" onclick="postApel()">🚨 TRIMITE APEL</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;" id="feed-apeluri">
+        <div style="font-size:13px;color:var(--g);padding:20px;text-align:center;">Nu există apeluri active.</div>
+      </div>
+    </div>
+
+    <!-- PONTAJ -->
+    <div class="panel-view" id="view-pontaj">
+      <div class="pv-head">
+        <p class="pv-tag">// PONTAJ SERVICIU</p>
+        <h2 class="pv-title">Pon<span>taj</span></h2>
+      </div>
+      <div class="pontaj-box">
+        <div class="pontaj-status off" id="pon-status">● OFF DUTY</div>
+        <div class="pontaj-timer" id="pon-timer">00:00:00</div>
+        <button class="btn-pon start" id="pon-btn" onclick="togglePontaj()">▶ START TURĂ</button>
+      </div>
+      <p style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--r);margin-bottom:12px;">ISTORIC TURE</p>
+      <div class="pon-log" id="pon-log">
+        <div style="font-size:12px;color:var(--g);padding:12px;text-align:center;">Nicio tură înregistrată.</div>
+      </div>
+    </div>
+
+    <!-- CERERI -->
+    <div class="panel-view" id="view-cereri">
+      <div class="pv-head">
+        <p class="pv-tag">// CAMERĂ CERERI</p>
+        <h2 class="pv-title">Ce<span>reri</span></h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-bottom:20px;">
+        <div class="cerere-form">
+          <div class="cerere-title">📅 Cerere Concediu</div>
+          <input class="field" type="text" id="cer-con-dates" placeholder="Perioada (ex: 10-15 Iulie)">
+          <textarea class="field" id="cer-con-motiv" placeholder="Motivul concediului..." style="min-height:70px;"></textarea>
+          <button class="btn-post" onclick="submitCerere('concediu')">TRIMITE CERERE</button>
+        </div>
+        <div class="cerere-form">
+          <div class="cerere-title" style="color:var(--yellow);">🩺 Cerere Tester BLS</div>
+          <textarea class="field" id="cer-bls-msg" placeholder="De ce vrei să dai testul BLS? Care este gradul tău?" style="min-height:70px;"></textarea>
+          <button class="btn-post" style="background:var(--yellow);color:#000;" onclick="submitCerere('bls')">TRIMITE CERERE BLS</button>
+        </div>
+        <div class="cerere-form">
+          <div class="cerere-title" style="color:var(--green);">📻 Cerere Tester Radio</div>
+          <textarea class="field" id="cer-radio-msg" placeholder="De ce vrei să dai testul Radio? Care este gradul tău?" style="min-height:70px;"></textarea>
+          <button class="btn-post" style="background:var(--green);color:#000;" onclick="submitCerere('radio')">TRIMITE CERERE RADIO</button>
+        </div>
+      </div>
+      <p style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--r);margin-bottom:12px;">CERERILE MELE</p>
+      <div style="display:flex;flex-direction:column;gap:8px;" id="feed-cereri-my">
+        <div style="font-size:13px;color:var(--g);padding:16px;text-align:center;">Nicio cerere trimisă.</div>
+      </div>
+      <div id="cereri-admin-section" style="display:none;margin-top:28px;">
+        <p style="font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--r);margin-bottom:12px;">TOATE CERERILE (ADMIN)</p>
+        <div style="display:flex;flex-direction:column;gap:8px;" id="feed-cereri-all"></div>
+      </div>
+    </div>
+
+    <!-- APLICAȚII ADMIN -->
+    <div class="panel-view" id="view-aplicatii">
+      <div class="pv-head">
+        <p class="pv-tag">// APLICAȚII PRIMITE</p>
+        <h2 class="pv-title">Apli<span>cații</span></h2>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;" id="feed-aplicatii">
+        <div style="font-size:13px;color:var(--g);padding:20px;text-align:center;">Nu există aplicații noi.</div>
+      </div>
+    </div>
+
+    <!-- GRADE ADMIN -->
+    <div class="panel-view" id="view-grade">
+      <div class="pv-head">
+        <p class="pv-tag">// GESTIONARE GRADE</p>
+        <h2 class="pv-title">Grade <span>Membri</span></h2>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;" id="grade-list"></div>
+    </div>
+
+  </div><!-- end main-content -->
+</div><!-- end page-panel -->
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+/* ─── STATE ─── */
+const RANKS = ['Voluntar','Medic Rezident','Medic Specialist','Medic Primar','Medic Chirurg','Instructor Radio','Instructor BLS','Medic Instructor','Conducere','Director Adjunct','Director General','Admin'];
+const RANK_POWERS = {
+  'Voluntar':0,'Medic Rezident':1,'Medic Specialist':2,'Medic Primar':3,'Medic Chirurg':4,
+  'Instructor Radio':5,'Instructor BLS':5,'Medic Instructor':6,'Conducere':7,
+  'Director Adjunct':8,'Director General':9,'Admin':10
+};
+// Cine poate posta anunturi
+const CAN_ANUNT = ['Director Adjunct','Director General','Conducere','Admin'];
+// Cine poate accepta cereri
+const CAN_CERERI = ['Director General','Director Adjunct','Conducere','Medic Instructor','Admin'];
+// Cine poate accepta cereri BLS
+const CAN_BLS = ['Instructor BLS','Medic Instructor','Director Adjunct','Director General','Admin'];
+// Cine poate accepta cereri Radio
+const CAN_RADIO = ['Instructor Radio','Medic Instructor','Director Adjunct','Director General','Admin'];
+// Cine poate gestiona grade
+const CAN_GRADE = ['Director General','Admin'];
+// Cine poate vedea aplicatii
+const CAN_APL = ['Director General','Director Adjunct','Medic Instructor','Admin'];
+
+// Default users (parola = username pt demo)
+let DB = JSON.parse(localStorage.getItem('smurd_db') || 'null') || {
+  users:[
+    {username:'admin',password:'admin123',rank:'Admin',online:true},
+    {username:'director',password:'director123',rank:'Director General',online:false},
+    {username:'adjunct',password:'adjunct123',rank:'Director Adjunct',online:false},
+    {username:'instructor',password:'instr123',rank:'Medic Instructor',online:false},
+    {username:'bls',password:'bls123',rank:'Instructor BLS',online:false},
+    {username:'radio',password:'radio123',rank:'Instructor Radio',online:false},
+    {username:'medic1',password:'medic123',rank:'Medic Specialist',online:false},
+    {username:'voluntar1',password:'vol123',rank:'Voluntar',online:false},
+  ],
+  anunturi:[],
+  chat:[],
+  apeluri:[],
+  cereri:[],
+  aplicatii:[],
+  pontaj:{}
+};
+function saveDB(){localStorage.setItem('smurd_db',JSON.stringify(DB));}
+
+let currentUser = null;
+let pontajRunning = false;
+let pontajStart = null;
+let pontajInterval = null;
+
+/* ─── UTILS ─── */
+function now(){return new Date().toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
+function hasPower(rank, list){return list.includes(rank);}
+function unread(arr, username){return arr.filter(a=>!a.readBy||!a.readBy.includes(username)).length;}
+
+/* ─── PAGES ─── */
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-panel').classList.remove('active');
+  document.getElementById('page-panel').style.display='none';
+  if(p==='panel'){
+    document.getElementById('page-panel').style.display='flex';
+    document.getElementById('page-panel').classList.add('active');
+  } else {
+    document.getElementById('page-'+p).classList.add('active');
+  }
+  window.scrollTo(0,0);
+}
+
+/* ─── MODAL PUBLIC ─── */
+function openModal(){document.getElementById('modal-app').classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(){document.getElementById('modal-app').classList.remove('open');document.body.style.overflow='';}
+document.getElementById('modal-app').addEventListener('click',function(e){if(e.target===this)closeModal();});
+setTimeout(openModal,2800);
+
+function submitApp(){
+  const numeic=document.getElementById('f-numeic').value.trim();
+  const discord=document.getElementById('f-discord').value.trim();
+  const varsta=document.getElementById('f-varsta').value.trim();
+  const ore=document.getElementById('f-ore').value.trim();
+  const motivatie=document.getElementById('f-motivatie').value.trim();
+  const descriere=document.getElementById('f-descriere').value.trim();
+  const scenariu=document.getElementById('f-scenariu').value.trim();
+  if(!numeic||!discord||!varsta||!motivatie||!scenariu){alert('Completează toate câmpurile obligatorii!');return;}
+  if(parseInt(varsta)<14){alert('Vârsta minimă este 14 ani!');return;}
+  DB.aplicatii.push({id:Date.now(),numeic,discord,varsta,ore,motivatie,descriere,scenariu,status:'pending',time:now()});
+  saveDB();
+  document.getElementById('modal-form').classList.add('hidden');
+  document.getElementById('modal-success').classList.remove('hidden');
+  setTimeout(closeModal,3500);
+}
+
+/* ─── LOGIN ─── */
+function doLogin(){
+  const u=document.getElementById('l-user').value.trim();
+  const p=document.getElementById('l-pass').value.trim();
+  const user=DB.users.find(x=>x.username===u&&x.password===p);
+  const err=document.getElementById('lerr');
+  if(!user){err.classList.add('show');return;}
+  err.classList.remove('show');
+  currentUser=user;
+  user.online=true;saveDB();
+  initPanel();
+  showPage('panel');
+}
+
+function doLogout(){
+  if(currentUser){currentUser.online=false;saveDB();}
+  if(pontajRunning){clearInterval(pontajInterval);pontajRunning=false;}
+  currentUser=null;
+  showPage('public');
+  document.getElementById('l-user').value='';
+  document.getElementById('l-pass').value='';
+}
+
+/* ─── PANEL INIT ─── */
+function initPanel(){
+  document.getElementById('sb-username').textContent=currentUser.username;
+  document.getElementById('sb-rank').textContent=currentUser.rank;
+  document.getElementById('dash-name').textContent=currentUser.username;
+
+  // Admin sections visibility
+  const isAdmin=hasPower(currentUser.rank,CAN_APL);
+  const canGrade=hasPower(currentUser.rank,CAN_GRADE);
+  document.getElementById('sb-sec-admin').style.display=isAdmin||canGrade?'block':'none';
+  document.getElementById('sb-aplicatii').style.display=isAdmin?'flex':'none';
+  document.getElementById('sb-grade').style.display=canGrade?'flex':'none';
+
+  // Compose anunturi
+  const canAnunt=hasPower(currentUser.rank,CAN_ANUNT);
+  document.getElementById('compose-anunturi').classList.toggle('hidden',!canAnunt);
+
+  // Cereri admin
+  const canCer=hasPower(currentUser.rank,CAN_CERERI)||hasPower(currentUser.rank,CAN_BLS)||hasPower(currentUser.rank,CAN_RADIO);
+  document.getElementById('cereri-admin-section').style.display=canCer?'block':'none';
+
+  updateDashboard();
+  renderAnunturi();
+  renderChat();
+  renderApeluri();
+  renderCereri();
+  renderAplicatii();
+  renderGrade();
+  renderPontajLog();
+}
+
+/* ─── DASHBOARD ─── */
+function updateDashboard(){
+  const online=DB.users.filter(u=>u.online).length;
+  const unreadA=unread(DB.anunturi,currentUser.username);
+  const unreadC=unread(DB.chat,currentUser.username);
+  const openAp=DB.apeluri.filter(a=>a.status==='open').length;
+  const pendCer=DB.cereri.filter(c=>c.status==='pending').length;
+  const pendApl=DB.aplicatii.filter(a=>a.status==='pending').length;
+  document.getElementById('ds-membri').textContent=DB.users.length;
+  document.getElementById('ds-anunturi').textContent=unreadA;
+  document.getElementById('ds-chat').textContent=DB.chat.length;
+  document.getElementById('ds-apeluri').textContent=openAp;
+  document.getElementById('ds-cereri').textContent=pendCer;
+  document.getElementById('ds-apl').textContent=pendApl;
+  // Badges
+  document.getElementById('badge-anunturi').textContent=unreadA;
+  document.getElementById('badge-chat').textContent=unreadC;
+  document.getElementById('badge-apeluri').textContent=openAp;
+  document.getElementById('badge-cereri').textContent=pendCer;
+  document.getElementById('badge-apl').textContent=pendApl;
+}
+
+/* ─── ANUNȚURI ─── */
+function postAnunt(){
+  const t=document.getElementById('anunt-title').value.trim();
+  const b=document.getElementById('anunt-body').value.trim();
+  if(!t||!b)return;
+  DB.anunturi.unshift({id:Date.now(),author:currentUser.username,rank:currentUser.rank,title:t,body:b,time:now(),readBy:[currentUser.username]});
+  saveDB();
+  document.getElementById('anunt-title').value='';
+  document.getElementById('anunt-body').value='';
+  renderAnunturi();updateDashboard();
+}
+function renderAnunturi(){
+  const f=document.getElementById('feed-anunturi');
+  if(!DB.anunturi.length){f.innerHTML='<div style="font-size:13px;color:var(--g);padding:20px;text-align:center;">Nu există anunțuri.</div>';return;}
+  f.innerHTML=DB.anunturi.map(a=>{
+    const isUnread=!a.readBy||!a.readBy.includes(currentUser.username);
+    if(isUnread&&a.readBy&&!a.readBy.includes(currentUser.username)){a.readBy.push(currentUser.username);saveDB();}
+    return `<div class="feed-item ${isUnread?'unread':''}">
+      <div class="fi-head"><span class="fi-author">${a.author}</span><span class="fi-rank">${a.rank}</span><span class="fi-time">${a.time}</span></div>
+      <div class="fi-title">${a.title}</div>
+      <div class="fi-body">${a.body}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ─── CHAT ─── */
+function postChat(){
+  const m=document.getElementById('chat-msg').value.trim();
+  if(!m)return;
+  DB.chat.unshift({id:Date.now(),author:currentUser.username,rank:currentUser.rank,body:m,time:now(),readBy:[currentUser.username]});
+  saveDB();
+  document.getElementById('chat-msg').value='';
+  renderChat();updateDashboard();
+}
+function renderChat(){
+  const f=document.getElementById('feed-chat');
+  if(!DB.chat.length){f.innerHTML='<div style="font-size:13px;color:var(--g);padding:20px;text-align:center;">Chat gol.</div>';return;}
+  f.innerHTML=DB.chat.map(m=>{
+    const isUnread=!m.readBy||!m.readBy.includes(currentUser.username);
+    if(isUnread&&m.readBy&&!m.readBy.includes(currentUser.username)){m.readBy.push(currentUser.username);saveDB();}
+    return `<div class="feed-item ${isUnread?'unread':''}">
+      <div class="fi-head"><span class="fi-author">${m.author}</span><span class="fi-rank">${m.rank}</span><span class="fi-time">${m.time}</span></div>
+      <div class="fi-body">${m.body}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ─── APELURI ─── */
+function postApel(){
+  const m=document.getElementById('apel-msg').value.trim();
+  if(!m)return;
+  DB.apeluri.unshift({id:Date.now(),author:currentUser.username,rank:currentUser.rank,msg:m,status:'open',acceptedBy:null,time:now()});
+  saveDB();
+  document.getElementById('apel-msg').value='';
+  renderApeluri();updateDashboard();
+}
+function acceptApel(id){
+  const a=DB.apeluri.find(x=>x.id===id);
+  if(!a)return;
+  a.status='accepted';a.acceptedBy=currentUser.username;
+  saveDB();renderApeluri();updateDashboard();
+}
+function closeApel(id){
+  const a=DB.apeluri.find(x=>x.id===id);
+  if(!a)return;
+  a.status='closed';
+  saveDB();renderApeluri();updateDashboard();
+}
+function renderApeluri(){
+  const f=document.getElementById('feed-apeluri');
+  if(!DB.apeluri.length){f.innerHTML='<div style="font-size:13px;color:var(--g);padding:20px;text-align:center;">Niciun apel activ.</div>';return;}
+  f.innerHTML=DB.apeluri.map(a=>`
+    <div class="apel-item ${a.status==='open'?'new':''}">
+      <div class="apel-dot ${a.status}"></div>
+      <div class="apel-info">
+        <div class="apel-who">${a.author} <span style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--g);">${a.rank}</span></div>
+        <div class="apel-msg">${a.msg}</div>
+        ${a.acceptedBy?`<div style="font-size:11px;color:var(--green);margin-top:3px;">✓ Acceptat de ${a.acceptedBy}</div>`:''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+        <div class="apel-time">${a.time}</div>
+        ${a.status==='open'?`<button class="btn-sm green" onclick="acceptApel(${a.id})">ACCEPTĂ</button>`:''}
+        ${a.status!=='closed'?`<button class="btn-sm red" onclick="closeApel(${a.id})">ÎNCHIDE</button>`:'<span style="font-family:Share Tech Mono,monospace;font-size:9px;color:#444;">ÎNCHIS</span>'}
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ─── PONTAJ ─── */
+function togglePontaj(){
+  if(!pontajRunning){
+    pontajRunning=true;pontajStart=Date.now();
+    document.getElementById('pon-status').textContent='● ON DUTY';
+    document.getElementById('pon-status').className='pontaj-status on';
+    document.getElementById('pon-btn').textContent='■ STOP TURĂ';
+    document.getElementById('pon-btn').className='btn-pon stop';
+    pontajInterval=setInterval(updateTimer,1000);
+  } else {
+    clearInterval(pontajInterval);
+    const dur=Date.now()-pontajStart;
+    const h=Math.floor(dur/3600000),m=Math.floor((dur%3600000)/60000),s=Math.floor((dur%60000)/1000);
+    const durStr=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if(!DB.pontaj[currentUser.username])DB.pontaj[currentUser.username]=[];
+    DB.pontaj[currentUser.username].unshift({date:now(),duration:durStr});
+    saveDB();
+    pontajRunning=false;
+    document.getElementById('pon-status').textContent='● OFF DUTY';
+    document.getElementById('pon-status').className='pontaj-status off';
+    document.getElementById('pon-btn').textContent='▶ START TURĂ';
+    document.getElementById('pon-btn').className='btn-pon start';
+    document.getElementById('pon-timer').textContent='00:00:00';
+    renderPontajLog();
+  }
+}
+function updateTimer(){
+  const dur=Date.now()-pontajStart;
+  const h=Math.floor(dur/3600000),m=Math.floor((dur%3600000)/60000),s=Math.floor((dur%60000)/1000);
+  document.getElementById('pon-timer').textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+function renderPontajLog(){
+  const logs=(DB.pontaj[currentUser.username]||[]);
+  const f=document.getElementById('pon-log');
+  if(!logs.length){f.innerHTML='<div style="font-size:12px;color:var(--g);padding:12px;text-align:center;">Nicio tură.</div>';return;}
+  f.innerHTML=logs.map(l=>`<div class="pon-entry"><div class="pon-date">${l.date}</div><div class="pon-dur">${l.duration}</div></div>`).join('');
+}
+
+/* ─── CERERI ─── */
+function submitCerere(type){
+  let desc='';
+  if(type==='concediu'){const d=document.getElementById('cer-con-dates').value.trim();const m=document.getElementById('cer-con-motiv').value.trim();if(!d||!m){alert('Completează toate câmpurile!');return;}desc=`Perioadă: ${d} | Motiv: ${m}`;document.getElementById('cer-con-dates').value='';document.getElementById('cer-con-motiv').value='';}
+  else if(type==='bls'){const m=document.getElementById('cer-bls-msg').value.trim();if(!m){alert('Completează câmpul!');return;}desc=m;document.getElementById('cer-bls-msg').value='';}
+  else if(type==='radio'){const m=document.getElementById('cer-radio-msg').value.trim();if(!m){alert('Completează câmpul!');return;}desc=m;document.getElementById('cer-radio-msg').value='';}
+  DB.cereri.unshift({id:Date.now(),author:currentUser.username,rank:currentUser.rank,type,desc,status:'pending',time:now()});
+  saveDB();renderCereri();updateDashboard();
+}
+function acceptCerere(id){
+  const c=DB.cereri.find(x=>x.id===id);if(!c)return;c.status='accepted';saveDB();renderCereri();updateDashboard();
+}
+function rejectCerere(id){
+  const c=DB.cereri.find(x=>x.id===id);if(!c)return;c.status='rejected';saveDB();renderCereri();updateDashboard();
+}
+function renderCereri(){
+  // My cereri
+  const my=DB.cereri.filter(c=>c.author===currentUser.username);
+  const fm=document.getElementById('feed-cereri-my');
+  fm.innerHTML=my.length?my.map(c=>cerereHtml(c,false)).join(''):'<div style="font-size:13px;color:var(--g);padding:16px;text-align:center;">Nicio cerere.</div>';
+  // All cereri (admin)
+  const fa=document.getElementById('feed-cereri-all');
+  if(fa){
+    const canCer=hasPower(currentUser.rank,CAN_CERERI)||hasPower(currentUser.rank,CAN_BLS)||hasPower(currentUser.rank,CAN_RADIO);
+    if(canCer){
+      fa.innerHTML=DB.cereri.filter(c=>c.status==='pending').length?
+        DB.cereri.filter(c=>c.status==='pending').map(c=>{
+          // check can approve
+          let canApprove=hasPower(currentUser.rank,CAN_CERERI);
+          if(c.type==='bls')canApprove=hasPower(currentUser.rank,CAN_BLS);
+          if(c.type==='radio')canApprove=hasPower(currentUser.rank,CAN_RADIO);
+          return cerereHtml(c,canApprove);
+        }).join(''):
+        '<div style="font-size:13px;color:var(--g);padding:16px;text-align:center;">Nicio cerere pendintă.</div>';
+    }
+  }
+}
+function cerereHtml(c,canAction){
+  const colors={'concediu':'cerere-type concediu','bls':'cerere-type bls','radio':'cerere-type radio'};
+  const statusHtml={'pending':'<span class="status-badge pending">PENDING</span>','accepted':'<span class="status-badge ok">ACCEPTAT</span>','rejected':'<span class="status-badge no">RESPINS</span>'};
+  return `<div class="cerere-item">
+    <span class="${colors[c.type]||'cerere-type'}">${c.type.toUpperCase()}</span>
+    <div style="flex:1;">
+      <div class="cerere-who">${c.author} <span style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--g);">${c.rank}</span></div>
+      <div class="cerere-desc">${c.desc}</div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--g);margin-top:3px;">${c.time}</div>
+    </div>
+    ${statusHtml[c.status]||''}
+    ${canAction&&c.status==='pending'?`<button class="btn-sm green" onclick="acceptCerere(${c.id})" style="margin-left:8px;">✓ ACCEPTĂ</button><button class="btn-sm red" onclick="rejectCerere(${c.id})" style="margin-left:4px;">✕ RESPINGE</button>`:''}
+  </div>`;
+}
+
+/* ─── APLICAȚII ─── */
+function acceptApl(id){
+  const a=DB.aplicatii.find(x=>x.id===id);if(!a)return;a.status='accepted';saveDB();renderAplicatii();updateDashboard();
+}
+function rejectApl(id){
+  const a=DB.aplicatii.find(x=>x.id===id);if(!a)return;a.status='rejected';saveDB();renderAplicatii();updateDashboard();
+}
+function renderAplicatii(){
+  const f=document.getElementById('feed-aplicatii');
+  if(!hasPower(currentUser.rank,CAN_APL)){f.innerHTML='<div style="font-size:13px;color:var(--g);padding:20px;text-align:center;">Acces restricționat.</div>';return;}
+  if(!DB.aplicatii.length){f.innerHTML='<div style="font-size:13px;color:var(--g);padding:20px;text-align:center;">Nicio aplicație.</div>';return;}
+  f.innerHTML=DB.aplicatii.map(a=>{
+    const statusHtml={'pending':'<span class="status-badge pending">PENDING</span>','accepted':'<span class="status-badge ok">ACCEPTAT</span>','rejected':'<span class="status-badge no">RESPINS</span>'};
+    return `<div class="apl-item">
+      <div class="apl-head">
+        <span class="apl-name">${a.numeic}</span>
+        <span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--g);">${a.time}</span>
+        ${statusHtml[a.status]||''}
+      </div>
+      <div class="apl-info">
+        <div class="apl-field"><div class="apl-fl">Discord</div><div class="apl-fv">${a.discord||'—'}</div></div>
+        <div class="apl-field"><div class="apl-fl">Vârstă</div><div class="apl-fv">${a.varsta}</div></div>
+        <div class="apl-field"><div class="apl-fl">Ore RP</div><div class="apl-fv">${a.ore||'—'}</div></div>
+      </div>
+      <div class="apl-scen"><strong>Motivație:</strong> ${a.motivatie}</div>
+      <div class="apl-scen"><strong>Descriere:</strong> ${a.descriere||'—'}</div>
+      <div class="apl-scen"><strong>Scenariu RP:</strong> ${a.scenariu}</div>
+      ${a.status==='pending'?`<div class="apl-actions"><button class="btn-sm green" onclick="acceptApl(${a.id})">✓ ACCEPTĂ</button><button class="btn-sm red" onclick="rejectApl(${a.id})" style="margin-left:6px;">✕ RESPINGE</button></div>`:''}
+    </div>`;
+  }).join('');
+}
+
+/* ─── GRADE ─── */
+function setGrade(username,rank){
+  const u=DB.users.find(x=>x.username===username);if(!u)return;
+  u.rank=rank;saveDB();renderGrade();
+  if(currentUser.username===username){currentUser.rank=rank;initPanel();}
+}
+function renderGrade(){
+  const f=document.getElementById('grade-list');
+  if(!hasPower(currentUser.rank,CAN_GRADE)){f.innerHTML='<div style="font-size:13px;color:var(--g);padding:20px;text-align:center;">Acces restricționat.</div>';return;}
+  f.innerHTML=DB.users.map(u=>`
+    <div class="grade-item">
+      <div class="grade-avatar">${u.username[0].toUpperCase()}</div>
+      <div class="grade-info">
+        <div class="grade-username">${u.username} ${u.online?'<span style="font-family:Share Tech Mono,monospace;font-size:8px;color:var(--green);">● ONLINE</span>':''}</div>
+        <div class="grade-current">${u.rank}</div>
+      </div>
+      <select class="grade-select" onchange="setGrade('${u.username}',this.value)">
+        ${RANKS.map(r=>`<option value="${r}" ${r===u.rank?'selected':''}>${r}</option>`).join('')}
+      </select>
+      <button class="btn-sm blue" onclick="setGrade('${u.username}',document.querySelector('[onchange*=\\'${u.username}\\']').value)">SALVEAZĂ</button>
+    </div>
+  `).join('');
+}
+
+/* ─── SIDEBAR NAV ─── */
+function showView(v){
+  document.querySelectorAll('.panel-view').forEach(x=>x.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(x=>x.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  // Mark as read
+  if(v==='anunturi'){DB.anunturi.forEach(a=>{if(!a.readBy)a.readBy=[];if(!a.readBy.includes(currentUser.username))a.readBy.push(currentUser.username);});saveDB();updateDashboard();}
+  if(v==='chat'){DB.chat.forEach(m=>{if(!m.readBy)m.readBy=[];if(!m.readBy.includes(currentUser.username))m.readBy.push(currentUser.username);});saveDB();updateDashboard();}
+}
+
+/* ─── SCROLL REVEAL PUBLIC ─── */
+const obs=new IntersectionObserver((entries)=>{
+  entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('vis'),i*55);obs.unobserve(e.target);}});
+},{threshold:.07});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
